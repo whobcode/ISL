@@ -1,52 +1,35 @@
-# Interactive Script Launcher
+# Interactive Script Launcher (ISL)
 
-**Category**: CLI Tool
+Browse the [`Python-Scripts`](https://github.com/whobcode/Python-Scripts) catalog and launch any
+script through the [PSRA](https://github.com/whobcode/PSRA) runner — on Cloudflare Workers
+(TypeScript + Hono). Originally specced as a terminal TUI; rebuilt as a web launcher on Cloudflare.
 
-An interactive terminal-based launcher for browsing and executing Python scripts with a beautiful TUI.
+## Features
+- Live, filterable list of scripts (GitHub trees API)
+- Select a script, pass args, and launch via your PSRA instance
+- Runner status indicator; clean JSON result panel
 
-## Features (Planned)
-- Interactive menu navigation
-- Category-based script browsing
-- Script preview and documentation
-- Argument input with validation
-- Execution history
-- Favorites and recent scripts
-- Fuzzy search
-
-## Installation
-
+## Run
 ```bash
-npm install -g interactive-script-launcher
+npm install
+cp .dev.vars.example .dev.vars   # set PSRA_URL + PSRA_KEY (deploy PSRA first)
+npm run dev
 ```
 
-## Usage
-
+## Deploy
 ```bash
-isl              # Launch interactive menu
-isl --category   # Browse by category
-isl --recent     # Show recent scripts
-isl --favorites  # Show favorited scripts
+wrangler secret put PSRA_URL
+wrangler secret put PSRA_KEY
+npm run deploy
 ```
 
-## Tech Stack
-- Node.js + Inquirer.js
-- Blessed/Ink for TUI
-- Chalk for colors
-- Fuse.js for fuzzy search
+## API
+- `GET  /api/scripts` → `{ repo, runner, scripts[] }`
+- `POST /api/launch` `{ url, args? }` → dispatches to PSRA
 
-## Project Structure
+## Config
+- `SCRIPTS_REPO` var (default `whobcode/Python-Scripts`), `GITHUB_TOKEN` secret (optional)
+- `PSRA_URL`, `PSRA_KEY` secrets (the runner)
 
-```
-ISL/
-├── src/
-│   ├── prompts/        # Inquirer prompts
-│   ├── utils/          # Utilities
-│   └── index.js        # Entry point
-├── bin/
-│   └── isl             # Executable
-└── package.json
-```
-
-## License
-
-MIT
+## Stack
+Cloudflare Workers · Hono · GitHub API · PSRA
