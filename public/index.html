@@ -1,0 +1,53 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Interactive Script Launcher</title>
+<style>
+ :root{font-family:system-ui,sans-serif}body{margin:0;background:#0d1117;color:#e6edf3}
+ header{padding:1.2rem;text-align:center}h1{margin:0;font-size:1.5rem}.sub{color:#8b97a7;font-size:.85rem}
+ .wrap{max-width:1000px;margin:0 auto;padding:0 1rem 3rem}
+ .row{display:flex;gap:.5rem;margin:1rem 0}
+ input{flex:1;padding:.55rem;border-radius:8px;border:1px solid #30363d;background:#0b0f16;color:#fff}
+ .layout{display:grid;grid-template-columns:360px 1fr;gap:1rem}
+ .list{background:#161b22;border:1px solid #30363d;border-radius:10px;max-height:65vh;overflow:auto}
+ .item{padding:.5rem .7rem;cursor:pointer;border-bottom:1px solid #21262d;font-size:.9rem}
+ .item:hover,.item.sel{background:#1f2630}
+ .panel{background:#161b22;border:1px solid #30363d;border-radius:10px;padding:1rem}
+ button{padding:.55rem 1.1rem;border:0;border-radius:8px;background:#238636;color:#fff;font-weight:600;cursor:pointer}
+ pre{background:#0b0f16;border:1px solid #30363d;border-radius:8px;padding:.8rem;overflow:auto;white-space:pre-wrap;min-height:120px}
+ .pill{font-size:.72rem;padding:.1rem .5rem;border-radius:999px}
+ @media(max-width:820px){.layout{grid-template-columns:1fr}}
+</style></head><body>
+<header><h1>🚀 Interactive Script Launcher</h1><div class="sub" id="sub">Browse & launch · Cloudflare Workers</div></header>
+<div class="wrap">
+ <div class="row"><input id="filter" placeholder="Filter scripts…"/></div>
+ <div class="layout">
+  <div class="list" id="list"></div>
+  <div class="panel">
+   <div id="sel" class="sub">Select a script to launch.</div>
+   <div class="row"><input id="args" placeholder="args (comma-separated)"/><button id="run">Launch</button></div>
+   <pre id="out">—</pre>
+  </div>
+ </div>
+</div>
+<script>
+const $=id=>document.getElementById(id);let scripts=[],current=null;
+function render(items){
+ $("list").innerHTML=items.map((s,i)=>`<div class="item" data-url="${s.url}" data-path="${s.path}">${s.path}</div>`).join("")||'<div class="item">none</div>';
+ document.querySelectorAll(".item").forEach(el=>el.onclick=()=>{document.querySelectorAll(".item").forEach(x=>x.classList.remove("sel"));el.classList.add("sel");current={url:el.dataset.url,path:el.dataset.path};$("sel").textContent="Selected: "+current.path;});
+}
+async function load(){
+ const d=await (await fetch("/api/scripts")).json();
+ if(d.error){$("list").innerHTML=`<div class="item">${d.error}</div>`;return;}
+ scripts=d.scripts;$("sub").innerHTML=`${d.repo} · ${scripts.length} scripts · runner: <span class="pill" style="background:${d.runner==='configured'?'#238636':'#9e6a03'}">${d.runner}</span>`;render(scripts);
+}
+$("filter").addEventListener("input",e=>{const v=e.target.value.toLowerCase();render(scripts.filter(s=>s.path.toLowerCase().includes(v)));});
+$("run").onclick=async()=>{
+ if(!current){$("out").textContent="Pick a script first.";return;}
+ $("out").textContent="Launching "+current.path+"…";
+ const args=$("args").value.split(",").map(s=>s.trim()).filter(Boolean);
+ const d=await (await fetch("/api/launch",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({url:current.url,args})})).json();
+ $("out").textContent=JSON.stringify(d,null,2);
+};
+load();
+</script>
+</body></html>

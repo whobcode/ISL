@@ -1,0 +1,4 @@
+# Copy to .dev.vars; in prod use `wrangler secret put <NAME>`.
+# PSRA runner endpoint + bearer key (see the PSRA repo). Leave unset for "dry" launches.
+PSRA_URL=https://psra.<your-subdomain>.workers.dev/api/run
+PSRA_KEY=your_psra_api_key
